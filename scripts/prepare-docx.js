@@ -33,7 +33,7 @@ function safeName(value) {
 }
 
 function quoteYaml(value) {
-  return `"${String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  return `"${String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\x01/g, '\\u0001')}"`;
 }
 
 function canonicalize(text, replacements) {
@@ -45,8 +45,12 @@ function canonicalize(text, replacements) {
   });
 }
 
-function splitEmails(lines) {
-  const starts = lines.map((line, index) => /^(?:Subject(?:\s*1)?\s*:|Subj\.\s*1\b)/i.test(line) ? index : -1).filter((index) => index >= 0);
+function splitEmails(lines, university) {
+  let starts = lines.map((line, index) => /^(?:Subject(?:\s*1)?\s*:|Subj\.\s*1\b)/i.test(line) ? index : -1).filter((index) => index >= 0);
+  if (university === 'aol') {
+    const aolStarts = lines.map((line, index) => /^(?:PZA|MAIL)\s+\d+\b/i.test(line) ? index : -1).filter((index) => index >= 0);
+    if (aolStarts.length) starts = aolStarts;
+  }
   const groups = [];
   for (let i = 0; i < starts.length; i++) groups.push(lines.slice(starts[i], starts[i + 1] || lines.length));
   return groups;
@@ -57,6 +61,46 @@ function subjectValue(line) {
   if (sabana) return sabana[1].trim();
   const standard = line.match(/^Subject(?:\s*2)?\s*:\s*(?:1\s*:\s*)?(.*)$/i);
   return standard ? standard[1].trim() : null;
+}
+
+function parseAolEmail(lines, replacements, documentLabel) {
+  const pzaStyle = /^PZA\s+\d+\b/i.test(lines[0] || '');
+  const mailStyle = /^MAIL\s+\d+\b/i.test(lines[0] || '');
+  if (pzaStyle) {
+    const subjectIndex = lines.findIndex((line) => /^Asunto:\s*/i.test(line));
+    const bodyIndex = lines.findIndex((line) => /^Cuerpo:\s*/i.test(line));
+    if (subjectIndex < 0 || bodyIndex <= subjectIndex) throw new Error('Un bloque PZA no contiene Asunto: o Cuerpo:.');
+    const inlineSubject = lines[subjectIndex].replace(/^Asunto:\s*/i, '').trim();
+    const subjects = [inlineSubject, ...lines.slice(subjectIndex + 1, bodyIndex)]
+      .filter(Boolean)
+      .map((line) => canonicalize(line.replace(/^-\s+/, ''), replacements));
+    const heading = lines[0].replace(/^PZA\s+(\d+)\s+Email\s*\+?\s*Imagen\s*-?\s*/i, 'PZA_$1_');
+    const label = `${safeName(documentLabel)}_${safeName(heading)}`;
+    const body = [];
+    const firstBody = lines[bodyIndex].replace(/^Cuerpo:\s*/i, '').trim();
+    if (firstBody) body.push(canonicalize(firstBody, replacements));
+    for (const line of lines.slice(bodyIndex + 1)) {
+      if (/^FOOTER\b/i.test(line)) break;
+      if (/^CTA\s*WA:\s*$/i.test(line)) continue;
+      body.push(canonicalize(line.replace(/^CTA\s*WA:\s*/i, ''), replacements));
+    }
+    return { label, subjects, preheader: '', body };
+  }
+  if (mailStyle) {
+    const subjectIndex = lines.findIndex((line) => /^Subject(?:\s+\d+)?:/i.test(line));
+    const bodyIndex = lines.findIndex((line) => /^Cuerpo del mail\b/i.test(line));
+    if (subjectIndex < 0 || bodyIndex <= subjectIndex) throw new Error('Un bloque MAIL no contiene Subject n: o Cuerpo del mail.');
+    const subjects = [canonicalize(lines[subjectIndex].replace(/^Subject(?:\s+\d+)?:\s*/i, '').trim(), replacements)];
+    const body = [];
+    for (const rawLine of lines.slice(bodyIndex + 1)) {
+      if (/^FOOTER\b/i.test(rawLine)) break;
+      let line = canonicalize(rawLine.replace(/^CIERRE:\s*/i, ''), replacements);
+      line = line.replace(/^(.+?)\s*\(LINK:\s*(https?:\/\/[^)\s]+)\s*\)\s*$/i, '[$1]($2)');
+      body.push(line);
+    }
+    const label = `${safeName(documentLabel)}_${safeName(lines[0])}`;
+    return { label, subjects, preheader: '', body };
+  }
 }
 
 function parseEmail(lines, replacements, fallbackLabel) {
@@ -108,12 +152,14 @@ function main() {
   if (!sources.length) throw new Error(`No hay archivos DOCX en ${source}`);
   const emails = sources.flatMap((docx) => {
     const fallbackLabel = path.basename(docx, path.extname(docx));
-    return splitEmails(paragraphs(docx)).map((group) => ({
-      ...parseEmail(group, (config.docx || {}).replacements, fallbackLabel),
-      source: docx,
-    }));
+    const replacements = (config.docx || {}).replacements;
+    return splitEmails(paragraphs(docx), university).map((group) => {
+      const parser = university === 'aol' && /^(?:PZA|MAIL)\s+\d+\b/i.test(group[0])
+        ? parseAolEmail : parseEmail;
+      return { ...parser(group, replacements, fallbackLabel), source: docx };
+    });
   });
-  if (!emails.length) throw new Error('No se detectaron bloques que comiencen con Subject: o Subj.1.');
+  if (!emails.length) throw new Error('No se detectaron bloques DOCX compatibles con el perfil seleccionado.');
   fs.mkdirSync(path.resolve(root, dest), { recursive: true });
   ensureWorkspaceState(state);
   fs.rmSync(state.briefsDir, { recursive: true, force: true });

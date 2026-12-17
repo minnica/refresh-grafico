@@ -1,6 +1,56 @@
 {
   "schemaVersion": 2,
   "universities": {
+    "aol": {
+      "requiredConfig": "src/_content/aol_general_config.njk",
+      "importLine": "{%- import \"src/_content/aol_general_config.njk\" as config -%}",
+      "moduleNamespace": "aol",
+      "extract": {
+        "assetBase": "https://ap-university-storage.s3.us-east-1.amazonaws.com/anahuac",
+        "iconsPath": "icons",
+        "assetCatalogScope": "universidad:aol",
+        "frameworkAssets": [],
+        "mergeTags": {
+          "nombre": "{$firstName}",
+          "programa": "{$data\u0001Programa}"
+        },
+        "canonicalWhatsapp": "525594147545"
+      },
+      "docx": {
+        "replacements": {
+          "{{1}}": "{$firstName}",
+          "{1}}": "{$firstName}",
+          "{{2}}": "{$data\u0001Programa}",
+          "[Nombre]": "{$firstName}"
+        }
+      },
+      "textCheck": {
+        "threshold": 0.6,
+        "minWords": 5,
+        "ignore": [
+          "logo",
+          "footer",
+          "derechos reservados",
+          "desuscríbete"
+        ]
+      },
+      "profiles": {
+        "src/diplomados/retencion": {
+          "layout": "base_dip_rt.njk",
+          "headerConfig": "diplomados",
+          "footerConfig": "diplomadosrt",
+          "isResponsive": true,
+          "permalinkBase": "posgrados/retencion"
+        },
+        "src/maestrias": {
+          "layout": "base_titulacion.njk",
+          "headerConfig": "posgrados",
+          "footerConfig": "posgrados",
+          "isResponsive": true,
+          "permalinkBase": "maestrias"
+        }
+      }
+    },
     "ulatina": {
       "requiredConfig": "src/_content/ulatina_general_config.njk",
       "importLine": "{%- import \"src/_content/ulatina_general_config.njk\" as config -%}",
