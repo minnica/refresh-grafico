@@ -1,0 +1,216 @@
+{
+  "runtime-aol-profile": {
+    "schemaVersion": 2,
+    "universities": {
+      "aol": {
+        "requiredConfig": "src/_content/aol_general_config.njk",
+        "importLine": "{%- import \"src/_content/aol_general_config.njk\" as config -%}",
+        "moduleNamespace": "aol",
+        "extract": {
+          "assetBase": "https://ap-university-storage.s3.us-east-1.amazonaws.com/anahuac",
+          "iconsPath": "icons",
+          "assetCatalogScope": "universidad:aol",
+          "frameworkAssets": [],
+          "mergeTags": {
+            "nombre": "{$firstName}",
+            "programa": "{$data\u0001Programa}"
+          },
+          "canonicalWhatsapp": "525594147545"
+        },
+        "docx": {
+          "replacements": {
+            "{{1}}": "{$firstName}",
+            "{1}}": "{$firstName}",
+            "{{2}}": "{$data\u0001Programa}"
+          }
+        },
+        "textCheck": {
+          "threshold": 0.6,
+          "minWords": 5,
+          "ignore": [
+            "logo",
+            "footer",
+            "derechos reservados",
+            "desuscríbete"
+          ]
+        },
+        "profiles": {
+          "src/diplomados/retencion": {
+            "layout": "base_dip_rt.njk",
+            "headerConfig": "diplomados",
+            "footerConfig": "diplomadosrt",
+            "isResponsive": true,
+            "permalinkBase": "posgrados/retencion"
+          },
+          "src/maestrias": {
+            "layout": "base_titulacion.njk",
+            "headerConfig": "posgrados",
+            "footerConfig": "posgrados",
+            "isResponsive": true,
+            "permalinkBase": "maestrias"
+          }
+        }
+      }
+    }
+  },
+  "runtime-udem-profile": {
+    "schemaVersion": 2,
+    "universities": {
+      "udem": {
+        "requiredConfig": "src/_content/udem_general_config.njk",
+        "importLine": "{%- import \"src/_content/udem_general_config.njk\" as config -%}",
+        "moduleNamespace": "udem",
+        "extract": {
+          "assetBase": "https://ap-university-storage.s3.us-east-1.amazonaws.com/udem",
+          "iconsPath": "icons",
+          "assetCatalogScope": "universidad:udem",
+          "frameworkAssets": [
+            "logo_color_udem.png",
+            "icon_email_black.png",
+            "icon_phone_black.png",
+            "icon_wa_black.png",
+            "icon_wa_white.png"
+          ],
+          "mergeTags": {
+            "nombre": "{$firstName}",
+            "programa": "{$data\u0001Programa}",
+            "fechainicioclases": "{$data\u0001FechaInicioClases}"
+          },
+          "canonicalWhatsapp": "528121883481"
+        },
+        "docx": {
+          "replacements": {
+            "{$Nombre}": "{$firstName}",
+            "$BF{nombre}": "{$firstName}",
+            "$BF{Programa}": "{$data\u0001Programa}",
+            "$BF{FechaInicioClases}": "{$data\u0001FechaInicioClases}",
+            "$BF{Fecha Inicio Clases}": "{$data\u0001FechaInicioClases}"
+          }
+        },
+        "textCheck": {
+          "threshold": 0.6,
+          "minWords": 5,
+          "ignore": [
+            "logo udem",
+            "footer",
+            "universidad de monterrey",
+            "si no deseas recibir",
+            "desuscribir",
+            "todos los derechos"
+          ]
+        },
+        "profiles": {
+          "src/maestrias vt": {
+            "layout": "base.njk",
+            "headerConfig": "maestriasvt",
+            "footerConfig": "dark",
+            "isResponsive": true,
+            "permalinkBase": "maestrias_attemped"
+          }
+        }
+      }
+    }
+  },
+  "runtime-unphu-profile": {
+    "schemaVersion": 2,
+    "universities": {
+      "aol": {
+        "requiredConfig": "src/_content/aol_general_config.njk",
+        "importLine": "{%- import \"src/_content/aol_general_config.njk\" as config -%}",
+        "moduleNamespace": "aol",
+        "extract": {
+          "assetBase": "https://ap-university-storage.s3.us-east-1.amazonaws.com/anahuac",
+          "iconsPath": "icons",
+          "assetCatalogScope": "universidad:aol",
+          "frameworkAssets": [],
+          "mergeTags": {
+            "nombre": "{$firstName}"
+          },
+          "canonicalWhatsapp": "525594147544"
+        },
+        "docx": {
+          "replacements": {
+            "[Nombre]": "{$firstName}"
+          }
+        },
+        "textCheck": {
+          "threshold": 0.6,
+          "minWords": 5,
+          "ignore": [
+            "logo",
+            "footer",
+            "todos los derechos"
+          ]
+        },
+        "profiles": {
+          "src/diplomados/retencion": {
+            "layout": "base_dip_rt.njk",
+            "headerConfig": "diplomados",
+            "footerConfig": "diplomadosrt",
+            "isResponsive": true,
+            "permalinkBase": "posgrados/retencion"
+          }
+        }
+      },
+      "ibero": {
+        "requiredConfig": "src/_content/ibero_general_config.njk",
+        "importLine": "{%- import \"src/_content/ibero_general_config.njk\" as config -%}",
+        "moduleNamespace": "ibero",
+        "extract": {
+          "assetBase": "https://ap-university-storage.s3.us-east-1.amazonaws.com/ibero",
+          "iconsPath": "icons",
+          "assetCatalogScope": "universidad:ibero",
+          "frameworkAssets": [
+            "logo_ibero.png",
+            "logo_ibero_black.png",
+            "icon_email_black.png",
+            "icon_phone_black.png",
+            "icon_wa_black.png"
+          ],
+          "mergeTags": {
+            "nombre": "{$firstName}",
+            "programa": "{$data\u0001Programa}",
+            "fechainicioclases": "{$data\u0001FechaInicioClases}"
+          },
+          "canonicalWhatsapp": "525599628119"
+        },
+        "docx": {
+          "replacements": {
+            "$BF{name}": "{$firstName}",
+            "[Nombre]": "{$firstName}"
+          }
+        },
+        "textCheck": {
+          "threshold": 0.6,
+          "minWords": 5,
+          "ignore": [
+            "logo ibero",
+            "el texto en este color son indicaciones y propuestas de diseño",
+            "footer",
+            "tienes dudas",
+            "estudiantes online ibero mx",
+            "telefono",
+            "whatsapp",
+            "todos los derechos"
+          ]
+        },
+        "profiles": {
+          "src/diplomados/ventas": {
+            "layout": "base_diplomados.njk",
+            "headerConfig": "diplomadosvt",
+            "footerConfig": "diplomados",
+            "isResponsive": true,
+            "permalinkBase": "diplomados/ventas/funnel"
+          },
+          "src/diplomados/retencion": {
+            "layout": "base_diplomados.njk",
+            "headerConfig": "diplomadosrt",
+            "footerConfig": "diplomadosrt",
+            "isResponsive": true,
+            "permalinkBase": "diplomados/retencion/permanencia"
+          }
+        }
+      }
+    }
+  }
+}

@@ -46,18 +46,27 @@ function canonicalize(text, replacements) {
 }
 
 function splitEmails(lines) {
-  const starts = lines.map((line, index) => /^Subject:\s*/i.test(line) ? index : -1).filter((index) => index >= 0);
+  const starts = lines.map((line, index) => /^(?:Subject(?:\s*1)?\s*:|Subj\.\s*1\b)/i.test(line) ? index : -1).filter((index) => index >= 0);
   const groups = [];
   for (let i = 0; i < starts.length; i++) groups.push(lines.slice(starts[i], starts[i + 1] || lines.length));
   return groups;
 }
 
-function parseEmail(lines, replacements) {
-  const subjects = lines.filter((line) => /^Subject(?:\s*2)?:/i.test(line)).map((line) => line.replace(/^Subject(?:\s*2)?:\s*(?:1:\s*)?/i, '').trim());
+function subjectValue(line) {
+  const sabana = line.match(/^Subj\.\s*[12]\s*:?[ \t]*(.*)$/i);
+  if (sabana) return sabana[1].trim();
+  const standard = line.match(/^Subject(?:\s*2)?\s*:\s*(?:1\s*:\s*)?(.*)$/i);
+  return standard ? standard[1].trim() : null;
+}
+
+function parseEmail(lines, replacements, fallbackLabel) {
+  const subjects = lines.map(subjectValue).filter((value) => value !== null);
   const preheader = (lines.find((line) => /^Preencabezado:/i.test(line)) || '').replace(/^Preencabezado:\s*/i, '').trim();
-  const copyIndex = lines.findIndex((line) => /^Copy\s*:/i.test(line));
-  if (copyIndex < 0) throw new Error('Un bloque Subject no contiene línea Copy:.');
-  const label = lines[copyIndex].replace(/^Copy\s*:\s*/i, '').trim();
+  const copyIndex = lines.findIndex((line) => /^Copy\s*:?\s*$/i.test(line) || /^Copy\s*:\s*\S/i.test(line));
+  if (copyIndex < 0) throw new Error('Un bloque Subject/Subj.1 no contiene línea Copy.');
+  const copyLabel = lines[copyIndex].replace(/^Copy\s*:?\s*/i, '').trim();
+  const label = copyLabel || fallbackLabel;
+  if (!label) throw new Error('No se pudo resolver una etiqueta para la pieza DOCX.');
   const body = [];
   for (const line of lines.slice(copyIndex + 1)) {
     if (/^FOOTER\b/i.test(line) || /^¿Tienes dudas\?/i.test(line)) break;
@@ -65,6 +74,16 @@ function parseEmail(lines, replacements) {
     body.push(canonicalize(line, replacements));
   }
   return { label: safeName(label), subjects, preheader, body };
+}
+
+function docxSources(source) {
+  const stat = fs.statSync(source);
+  if (stat.isFile()) return [source];
+  if (!stat.isDirectory()) throw new Error(`La fuente no es un archivo DOCX ni una carpeta: ${source}`);
+  return fs.readdirSync(source, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.docx'))
+    .map((entry) => path.join(source, entry.name))
+    .sort((a, b) => path.basename(a).localeCompare(path.basename(b), 'es', { numeric: true }));
 }
 
 function skeleton(profile, permalink, importLine, email) {
@@ -85,8 +104,16 @@ function main() {
   const { id: university, config } = resolveUniversity(root, optionValue(argv, 'university'));
   const { profile } = resolveContentProfile(dest, config);
   const state = resolveWorkspaceState(root);
-  const emails = splitEmails(paragraphs(source)).map((group) => parseEmail(group, (config.docx || {}).replacements));
-  if (!emails.length) throw new Error('No se detectaron bloques que comiencen con Subject:.');
+  const sources = docxSources(source);
+  if (!sources.length) throw new Error(`No hay archivos DOCX en ${source}`);
+  const emails = sources.flatMap((docx) => {
+    const fallbackLabel = path.basename(docx, path.extname(docx));
+    return splitEmails(paragraphs(docx)).map((group) => ({
+      ...parseEmail(group, (config.docx || {}).replacements, fallbackLabel),
+      source: docx,
+    }));
+  });
+  if (!emails.length) throw new Error('No se detectaron bloques que comiencen con Subject: o Subj.1.');
   fs.mkdirSync(path.resolve(root, dest), { recursive: true });
   ensureWorkspaceState(state);
   fs.rmSync(state.briefsDir, { recursive: true, force: true });
@@ -99,8 +126,8 @@ function main() {
     if (fs.existsSync(file) && !argv.includes('--force')) throw new Error(`Ya existe ${md}; usa --force para reemplazarlo.`);
     fs.writeFileSync(file, skeleton(profile, permalink, config.importLine, email), 'utf8');
     const brief = path.join(state.briefsDir, `${email.label}.brief.md`);
-    fs.writeFileSync(brief, `# Brief · ${email.label}\n\nOrigen: \`${path.relative(root, source)}\`\n\n## Metadatos\n\n${email.subjects.map((s, i) => `- Subject ${i + 1}: ${s}`).join('\n')}\n- Preencabezado: ${email.preheader}\n\n## Contenido literal\n\n${email.body.join('\n\n')}\n`, 'utf8');
-    pairs.push({ source: path.relative(root, source), brief, md, permalink, status: 'created' });
+    fs.writeFileSync(brief, `# Brief · ${email.label}\n\nOrigen: \`${path.relative(root, email.source)}\`\n\n## Metadatos\n\n${email.subjects.map((s, i) => `- Subject ${i + 1}: ${s}`).join('\n')}\n- Preencabezado: ${email.preheader}\n\n## Contenido literal\n\n${email.body.join('\n\n')}\n`, 'utf8');
+    pairs.push({ source: path.relative(root, email.source), brief, md, permalink, status: 'created' });
   }
   writeJsonAtomic(state.manifestPath, { schemaVersion: 3, generatedAt: new Date().toISOString(), repoRoot: state.repoRoot, branch: state.branch, university, sourceType: 'docx', source: path.relative(root, source), dest, permalinkBase: profile.permalinkBase, profile, pairs });
   console.log(`✓ ${emails.length} emails preparados desde DOCX · universidad: ${university}`);

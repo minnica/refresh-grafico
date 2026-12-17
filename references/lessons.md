@@ -119,9 +119,9 @@ este archivo están en `../SKILL.md`.
 - Síntoma: Una migración conserva las palabras pero pierde negritas u otros énfasis editoriales visibles en el HTML, porque el brief presenta el contenido como texto plano.
 - Causa: Se trató la literalidad como conservación exclusiva del texto y no se revisó el marcado inline del HTML cuando la jerarquía visual del brief resultaba insuficiente.
 - Solución: Cuando una sección del brief reúna varias frases sin indicar énfasis y el HTML muestre una jerarquía inline relevante, inspeccionar sólo ese fragmento y conservar las negritas en Markdown sin alterar las palabras. Tratar ese vacío de formato como una razón válida para consultar el HTML.
-- Verificación: Una corrección manual restauró el énfasis inline de dos mensajes; pasó `check.js --only` y el build de Eleventy de 104 archivos.
+- Verificación: Una corrección manual restauró el énfasis inline de dos mensajes; pasó `check.js --only` y el build de Eleventy de 104 archivos. En un DOCX IBERO, seis piezas requirieron consultar los runs del Word para recuperar negritas que no aparecían en los briefs; las seis pasaron `check.js --only` y compilaron dentro de un build de 34 archivos.
 - No aplicar cuando: El énfasis pertenezca al header/footer, sea decorativo sin función editorial, o una referencia/instrucción de mayor precedencia defina otra jerarquía.
-- Confirmaciones: 1
+- Confirmaciones: 2
 
 ## RG-20260809-13
 
@@ -188,10 +188,10 @@ este archivo están en `../SKILL.md`.
 - Alcance: `repositorio:emails-ap`
 - Síntoma: `check.js` reporta como inexistentes todas las clases CSS válidas del UI-kit, aunque las piezas usan clases presentes en `styles.scss` y el build termina correctamente.
 - Causa: `public/css/styles.css` queda en 0 bytes después del build asíncrono de esta configuración de Eleventy; como el archivo existe, el validador lo toma como fuente disponible pero no puede extraer ninguna clase generada.
-- Solución: Después del build y antes de la validación final, compilar `src/_includes/css/styles.scss` con Sass mediante una escritura síncrona a `public/css/styles.css`; no desactivar la regla CSS ni eliminar las clases de las piezas.
-- Verificación: La compilación síncrona generó 44,954 bytes de CSS; las mismas piezas que antes acumulaban errores de clases pasaron después `check.js --only`, y el recorrido final aprobó 26 de 26 archivos tras un build de Eleventy de 146 archivos. En otro lote, la recompilación síncrona dejó 44,955 bytes y permitió validar 49 de 49 piezas tras un build de Eleventy de 195 archivos. En la revisión manual posterior, el CSS volvió a vaciarse durante el recorrido; recompilar Sass de forma síncrona antes de cada validación estabilizó 39 de 39 piezas corregidas después de un build de 194 archivos. En un lote UNPHU, el CSS volvió a quedar temporalmente sin clases durante la sexta validación posterior a un build de 74 archivos; recompilar Sass de forma síncrona antes de cada `check.js --only` estabilizó 16 de 16 piezas.
+- Solución: Después del build y antes de la validación final, compilar con Sass la entrada correspondiente al perfil mediante una escritura síncrona a `public/css/styles.css`: `src/_includes/css/unibe.scss` para UNIBE y `src/_includes/css/styles.scss` para los perfiles que usan la entrada general; no desactivar la regla CSS ni eliminar las clases de las piezas.
+- Verificación: La compilación síncrona generó 44,954 bytes de CSS; las mismas piezas que antes acumulaban errores de clases pasaron después `check.js --only`, y el recorrido final aprobó 26 de 26 archivos tras un build de Eleventy de 146 archivos. En otro lote, la recompilación síncrona dejó 44,955 bytes y permitió validar 49 de 49 piezas tras un build de Eleventy de 195 archivos. En la revisión manual posterior, el CSS volvió a vaciarse durante el recorrido; recompilar Sass de forma síncrona antes de cada validación estabilizó 39 de 39 piezas corregidas después de un build de 194 archivos. En un lote UNPHU, el CSS volvió a quedar temporalmente sin clases durante la sexta validación posterior a un build de 74 archivos; recompilar Sass de forma síncrona antes de cada `check.js --only` estabilizó 16 de 16 piezas. En un segundo lote UNPHU de retención, el CSS volvió a quedar en 0 bytes y produjo 63 falsos errores de clases; recompilar Sass antes de cada validación estabilizó 19 de 19 piezas y el build final generó correctamente sus 19 salidas. En UNIBE, compilar por error la entrada general dejó fuera `.unibe-base-color`; usar `unibe.scss` hizo que la pieza del kit de nuevos ingresos pasara `check.js --only` sin hallazgos.
 - No aplicar cuando: `public/css/styles.css` ya tenga contenido válido, el repositorio use otra fuente de estilos o una versión futura del build espere correctamente la escritura antes de finalizar.
-- Confirmaciones: 4
+- Confirmaciones: 6
 
 ## RG-20260810-20
 
@@ -251,4 +251,225 @@ este archivo están en `../SKILL.md`.
 - Solución: Antes de ejecutar el preparador, normalizar cada bloque lógico a un primer `Subject:`, alternativas `Subject 2:`, un `Copy:` estable, el contenido delimitado entre `Cuerpo del Email:` y el primer CTA, las etiquetas de botones sin sus marcadores editoriales y un cierre `FOOTER`. Cuando el lote provenga de varios DOCX, combinar después sus pares y briefs en un único manifest sin alterar los `.md` ya procesados.
 - Verificación: Dos DOCX con cuatro piezas de permanencia y dos de recuperación se normalizaron y combinaron; las seis piezas conservaron sus asuntos, cuerpos y CTA, pasaron el formateador oficial y `check.js --only`, y compilaron en un build de Eleventy de 42 archivos.
 - No aplicar cuando: El DOCX ya use la estructura estándar de la skill, las líneas editoriales formen parte explícita del contenido o los límites de cuerpo y CTA no puedan determinarse sin una decisión humana.
+- Confirmaciones: 1
+
+## RG-20261009-26
+
+- Alcance: `universidad:unphu`
+- Síntoma: Las piezas nuevas usan fondos visualmente cercanos al gris claro del sistema, como `#F7F9FB` o `#EAF4EF`, pero no coinciden con los colores de la hoja de estilos UNPHU.
+- Causa: Se conservaron variantes cromáticas del HTML de origen en lugar de normalizar los fondos neutrales al patrón visual existente del repositorio.
+- Solución: En piezas UNPHU, usar `#F8FAFC` para fondos neutrales claros y reservar `#001F3E`, `#DBE64C`, `#00804D`, blanco y los colores de presets como `buttonWA` para sus funciones definidas; no introducir variantes HEX cercanas cuando la hoja de estilos ya cubra el rol visual.
+- Verificación: Se reemplazaron cinco fondos fuera del sistema en tres archivos de un lote de doce piezas; los HEX explícitos finales quedaron limitados a `#001F3E`, `#DBE64C`, `#F8FAFC` y `#FFFFFF`, las doce piezas pasaron `check.js --only` después del formato oficial y el build de Eleventy generó correctamente las doce salidas.
+- No aplicar cuando: El usuario proporcione un HEX explícito diferente, una referencia de mayor precedencia requiera otro color o el preset obligatorio del componente defina su propio fondo, como el verde de WhatsApp.
+- Confirmaciones: 1
+
+## RG-20261009-27
+
+- Alcance: `universidad:unphu`
+- Síntoma: Las listas funcionales se perciben genéricas o no reproducen las variantes de tabla definidas en la hoja de estilos de UNPHU.
+- Causa: Se reutilizó una sola presentación de checklist o numeración para listas con jerarquías visuales distintas.
+- Solución: Mantener presets semánticos distintos: filas blancas con icono circular y divisores grises para listas compactas, filas sobre fondo `#F8FAFC` para datos breves, tabla agrupada con borde y divisores `#001F3E`, y tarjetas blancas independientes con borde gris, radio de 16 px y separación de 15 px para secuencias cuyo elemento combina título y explicación. Cuando los elementos pertenezcan a una misma ruta o proceso, mantenerlos en un solo bloque neutral y con el mismo tratamiento visual aunque cambie su estado; expresar el estado mediante icono o numeración, no mediante un cambio completo de fondo.
+- Verificación: Veinticuatro elementos de lista distribuidos en ocho piezas se convirtieron en tarjetas independientes; después, una ruta de cinco pasos se consolidó desde dos bloques de fondos distintos a un único bloque neutral con cinco tarjetas, conservando checks y numeración. Las piezas pasaron el formateador y `check.js --only`, el detector visual no reportó hallazgos, el HTML compilado conservó contenido, bordes y radios, y Eleventy generó correctamente las salidas.
+- No aplicar cuando: La referencia especifique otra composición, la lista sea compacta y de una sola línea, el elemento aislado no necesite agrupación visual o un componente existente de mayor precedencia ya defina su presentación.
+- Confirmaciones: 3
+
+## RG-20261015-28
+
+- Alcance: `universidad:aol`
+- Síntoma: `check.js` reporta `.base-color` como clase inexistente aunque algunas piezas históricas de AOL todavía la usan.
+- Causa: Se reutilizó un alias antiguo sin prefijo de universidad que ya no forma parte de las clases generadas por la hoja de estilos vigente.
+- Solución: En piezas AOL, usar `.aol-base-color` para el texto base y validar siempre las clases contra el CSS compilado; no copiar `.base-color` desde piezas históricas.
+- Verificación: La primera pieza dejó de reportar tres clases inexistentes al sustituir el alias; las tres piezas del lote pasaron posteriormente el formateador oficial, la compilación síncrona de Sass, `check.js --only` y el build completo de Eleventy.
+- No aplicar cuando: La universidad tenga otro namespace, el UI-kit defina explícitamente `.base-color` o una referencia de mayor precedencia requiera otra clase existente.
+- Confirmaciones: 1
+
+## RG-20261020-29
+
+- Alcance: `universidad:usmp`
+- Síntoma: Las piezas de recuperación de carreras quedan con cuerpo sobredimensionado, viñetas genéricas poco diferenciadas y llamadas a la acción sin el tratamiento funcional esperado.
+- Causa: Se aplicó una jerarquía promocional uniforme y listas de texto simples sin distinguir alternativas ordenadas, beneficios con significado propio y acciones de inscripción o asesoría.
+- Solución: En recuperación de carreras USMP, usar `.fs-22` para la apertura o cierre principal, `.fs-18` para subtítulos y `.fs-16` para cuerpo y listas; conservar listas numeradas cuando presentan alternativas secuenciales o excluyentes; para beneficios heterogéneos, usar `listAdmision` con `bullet: image` y seleccionar únicamente íconos USMP ya existentes cuya semántica corresponda claramente a cada elemento. Mantener el CTA principal con el preset rojo y el CTA de asesoría con el preset verde e ícono `WALeft`, conservando sólo enlaces explícitamente proporcionados o ya verificados para esa población.
+- Verificación: Dos piezas corregidas conservaron su jerarquía manual, incorporaron ocho íconos semánticos existentes, pasaron el formateador oficial y `check.js --only` sin hallazgos, y compilaron en un build de Eleventy de 223 archivos.
+- No aplicar cuando: La lista sea homogénea y una viñeta simple comunique mejor, el significado del ícono sea ambiguo, la pieza pertenezca a otra universidad o una instrucción o referencia de mayor precedencia defina otra jerarquía o CTA.
+- Confirmaciones: 1
+
+## RG-20261021-30
+
+- Alcance: `universidad:aol`
+- Síntoma: Un DOCX de Anáhuac con cinco piezas no produce emails al pasar por `prepare-docx.js`, y conserva marcadores como `{{1}}`, `{1}}` y `{{2}}` en asuntos y cuerpo.
+- Causa: El documento usa encabezados `PZA`, `Asunto` y `Cuerpo` en lugar del contrato histórico `Subject` y `Copy`; además, sus variables posicionales no pertenecen a las familias BF que reconoce el extractor.
+- Solución: Para este formato AOL, separar las piezas por encabezados `PZA`, tomar como asuntos las líneas entre `Asunto:` y `Cuerpo:`, conservar el cuerpo literal y normalizar `{{1}}` o `{1}}` a `{$firstName}` y `{{2}}` a `{$data<SOH>Programa}`, siempre con la variable canónica completa en negrita. Omitir únicamente los rótulos estructurales `CTA WA:` y conservar cada texto de CTA.
+- Verificación: Las cinco piezas se prepararon con asuntos y contenido completos, pasaron el formateador VT Email DSL 0.6.23 y `check.js --only` sin hallazgos; el build de Eleventy generó 279 archivos, incluidos los cinco HTML nuevos, sin errores ni marcadores posicionales residuales.
+- No aplicar cuando: El DOCX ya use `Subject` y `Copy`, los números entre llaves sean contenido literal, o el brief defina otra correspondencia explícita para las variables posicionales.
+- Confirmaciones: 1
+
+## RG-20261021-31
+
+- Alcance: `universidad:aol`
+- Síntoma: Una sección con tres acciones consecutivas hacia WhatsApp se percibe pesada como botones verdes grandes, queda comprimida al colocarse en una sola fila o continúa visualmente saturada cuando repite el icono de WhatsApp en cada opción.
+- Causa: Las tres alternativas se trataron como CTA principales independientes; después se usó `groupIn: 1`, que en `modules/aol/table_cells.njk` agrupa todos los elementos en una sola fila horizontal. El preset genérico, los subrayados y la repetición del mismo icono acentúan la saturación.
+- Solución: Cuando una pieza AOL ofrezca tres alternativas equivalentes hacia WhatsApp, presentarlas como tres filas de ancho completo con `modules/aol/table_cells.njk`, `groupIn: 3`, `style: "horizontal"` y un preset específico como `configWaOption`: fondo gris claro `#f2f2f2`, pleca izquierda naranja recta de 5 px, sin radio de borde, y enlace `.fs-16 .aol-primary-color .d-left` sin subrayado ni icono. Separar las filas 15 px y no usar el item `cta` ni el preset verde.
+- Verificación: La corrección se aplicó a cinco piezas; cada HTML compilado contiene tres tarjetas de ancho completo con `bgcolor="#f2f2f2"`, clase `b-left-aol-primary-5`, cero aplicaciones de `round-10`, cero referencias a `icon_wa_orange.png` y tres destinos de WhatsApp dentro del bloque. Las cinco piezas pasaron VT Email DSL 0.6.23, `check.js --only` y el build de Eleventy de 279 archivos.
+- No aplicar cuando: Exista una sola acción principal, las opciones tengan jerarquías diferentes, una referencia de mayor precedencia exija botones o alguna alternativa no dirija a WhatsApp.
+- Confirmaciones: 4
+
+## RG-20261022-32
+
+- Alcance: `universidad:aol`
+- Síntoma: Un DOCX de Anáhuac con una o varias piezas no produce emails porque sus bloques comienzan con `MAIL n`, el asunto usa `Subject n:` y el contenido inicia con `Cuerpo del mail`.
+- Causa: `prepare-docx.js` sólo reconocía los contratos `Subject:/Copy:` y `PZA/Asunto:/Cuerpo:`, por lo que no encontraba ningún inicio de bloque en este tercer formato editorial.
+- Solución: Para documentos AOL con este contrato, separar por `MAIL n`, extraer `Subject n:`, tomar como cuerpo todo lo posterior a `Cuerpo del mail`, tratar `CIERRE:` como rótulo estructural y convertir `texto (LINK: URL)` en enlace Markdown con el mismo texto visible. Derivar el nombre de archivo del nombre del documento y el número de mail.
+- Verificación: Una pieza se preparó desde su DOCX conservando asunto, cuerpo, listas y enlace; pasó VT Email DSL 0.6.23, `check.js --only` sin hallazgos y el build de Eleventy de 280 archivos.
+- No aplicar cuando: El documento ya use `Subject:/Copy:`, `PZA/Asunto:/Cuerpo:`, `MAIL` sea contenido literal o el vínculo no siga la sintaxis explícita `(LINK: URL)`.
+- Confirmaciones: 1
+
+## RG-20261022-33
+
+- Alcance: `repositorio:emails-ap`
+- Síntoma: Una pieza nueva bajo `src/diplomados/retencion` pasa el validador pero el build falla porque intenta usar `base_diplomados_rt.njk`, un layout inexistente en el repositorio.
+- Causa: El perfil aislado de AOL heredó nombres de layout y configuraciones de otro repositorio en lugar de las convenciones efectivas de diplomados de retención en `emails-ap`.
+- Solución: Para `src/diplomados/retencion` en este repositorio, generar el frontmatter con `layout: base_dip_rt.njk`, `headerConfig: "diplomados"`, `footerConfig: "diplomadosrt"`, `isResponsive: true` y permalink base `posgrados/retencion`.
+- Verificación: Tras regenerar el frontmatter desde el perfil corregido, la pieza pasó el formateador, `check.js --only` y el build de Eleventy escribió 280 archivos, incluido su HTML en `public/posgrados/retencion`.
+- No aplicar cuando: La pieza pertenezca a otra ruta o repositorio, exista un layout específico vigente para la campaña o una instrucción de mayor precedencia defina otro header, footer o permalink.
+- Confirmaciones: 1
+
+## RG-20261104-34
+
+- Alcance: `universidad:unphu`
+- Síntoma: Las piezas de retención muestran marcadores editoriales como símbolos de pendiente, líneas de iconos o contacto que corresponden al layout, y una jerarquía visual plana aunque el contenido sea correcto.
+- Causa: La conversión trató todas las líneas del brief como contenido visible y concentró la pieza en bloques genéricos, en lugar de distinguir instrucciones estructurales y reutilizar la jerarquía y los presets existentes de UNPHU.
+- Solución: Omitir del cuerpo los marcadores editoriales y datos de contacto que ya resuelven header o footer; conservar literalmente el contenido útil y organizarlo con `modules/unphu/text_list_cta.njk`, títulos de 28 y 22 px, cuerpo de 16 px y presets existentes como `listCards`, `buttonPrimary` y `buttonBorder`. No usar glifos Unicode como sustitutos de iconos.
+- Verificación: Diecinueve piezas de permanencia y rematriculación quedaron libres de símbolos editoriales, variables BF y tamaños tipográficos fuera de 16, 22 y 28 px; las 19 pasaron el formateador oficial y `check.js --only`, el build de Eleventy generó sus 19 HTML y el detector de diseño no reportó hallazgos.
+- No aplicar cuando: El símbolo forme parte literal y significativa del mensaje, el brief proporcione un asset de icono válido, una referencia de mayor precedencia defina otra jerarquía o la pieza pertenezca a otra universidad con presets distintos.
+- Confirmaciones: 1
+
+## RG-20261104-35
+
+- Alcance: `universidad:unphu`
+- Síntoma: Las piezas nuevas bajo las rutas de permanencia y rematriculación compilan con el header de retención aunque el flujo debe conservar el header y footer usados por ventas.
+- Causa: El perfil de contenido se derivó mecánicamente del nombre de la carpeta `retencion` y asignó `base_diplomados_rt.njk` con `diplomadosrt`, sin respetar la envolvente comercial definida para este lote UNPHU.
+- Solución: Para `src/diplomados/retencion/permanencia` y `src/diplomados/retencion/rematriculacion` de UNPHU en este repositorio, usar `layout: base_diplomados.njk`, `headerConfig: "diplomadosvt"` y `footerConfig: "diplomados"`; conservar sus permalinks de retención y no modificar el cuerpo.
+- Verificación: Las 19 piezas pasaron el formateador oficial y `check.js --only`; el build generó los 19 HTML con el teléfono de ventas `(829) 946-7527`, WhatsApp `18299467527` y `logo_unphu_footer.png`, sin referencias al contacto RT `946-2272`.
+- No aplicar cuando: Una instrucción explícita, un perfil vigente o una campaña distinta requiera realmente el wrapper de retención, o la pieza pertenezca a otra universidad o repositorio.
+- Confirmaciones: 1
+
+## RG-20261105-36
+
+- Alcance: `repositorio:emails-ap`
+- Síntoma: Un CTA cuyo destino es una variable canónica con byte SOH compila como un botón vacío o muestra únicamente su icono; al intentar corregirlo con `link:` puede duplicarse el botón o desaparecer nuevamente el texto.
+- Causa: `markdown-it` rechaza el carácter SOH dentro de la URL de la sintaxis `[texto](destino)` y deja el enlace como texto literal. Además, `components/base/cta.njk` confunde las clases del `<strong>` interno con las del enlace cuando `link:` envuelve contenido que tiene dos bloques de atributos Markdown.
+- Solución: Para un CTA con destino dinámico, eliminar cualquier CTA anterior, pasar el token canónico exacto mediante el argumento `link:` y dejar el contenido como `**Texto** {.fs-16 .white-color .d-center}`, con un único bloque de atributos separado por espacio para que las clases se apliquen al contenedor y el macro las transfiera al `<a>`.
+- Verificación: El build de Eleventy generó un único `<a>` con el token SOH intacto en `href`, las clases `fs-16 white-color d-center` y el texto en `<strong>`; el HTML contiene una sola aparición del destino dinámico. `check.js` conserva un falso positivo de variable sin negrita porque su regla actual no distingue argumentos `link:`.
+- No aplicar cuando: El CTA use una URL estática compatible con Markdown, el módulo no admita el argumento `link:`, o el token dinámico deba procesarse con una sintaxis distinta definida por el ESP.
+- Confirmaciones: 1
+
+
+## RG-20261106-37
+
+- Alcance: `universidad:udla`
+- Síntoma: Una pieza UDLA conserva emojis del DOCX en asuntos, encabezados y listas, aunque la dirección visual requiere iconografía institucional existente.
+- Causa: Se trasladaron los emojis como parte literal del contenido sin separar su función decorativa del texto verbal que sí debe conservarse.
+- Solución: Cuando la instrucción visual pida eliminar emojis, retirar los caracteres pictográficos también de los asuntos y sustituir su función en el cuerpo con iconos semánticamente equivalentes ya usados por UDLA, mediante items `list` o `image`, sin cambiar las palabras ni inventar assets.
+- Verificación: Dos piezas quedaron sin caracteres `Extended_Pictographic` en sus `.md`, incorporaron nueve referencias a iconos UDLA ya presentes en el repositorio, pasaron el formateador oficial y `check.js --only`, y compilaron en un build de Eleventy de 44 archivos.
+- No aplicar cuando: El usuario pida conservar emojis, el símbolo tenga significado textual imprescindible o no exista un icono institucional cuyo concepto corresponda claramente.
+- Confirmaciones: 1
+
+## RG-20261110-38
+
+- Alcance: `universidad:ibero`
+- Síntoma: `prepare-docx.js` no detecta ninguna pieza en un DOCX IBERO aunque el documento contenga siete correos claramente delimitados.
+- Causa: El documento identifica cada pieza con una línea `IBERO_...` seguida por la nota editorial de color y el separador `***`; cinco piezas usan `Subject 1:` y `Subject 2:`, y ninguna usa la línea `Copy:` que exigía el extractor.
+- Solución: Para este contrato IBERO, separar las piezas por la etiqueta inmediatamente anterior a la nota editorial, tomar el cuerpo posterior a `***`, aceptar `Subject 1:` y `Subject 2:` como metadatos y derivar el nombre de archivo de la etiqueta IBERO. Conservar el soporte anterior de `Subject:/Copy:` como fallback.
+- Verificación: El extractor preparó exactamente 7 briefs y 7 esqueletos desde un solo DOCX; las siete piezas pasaron VT Email DSL 0.6.23 y `check.js --only` sin hallazgos, y Eleventy generó sus siete HTML dentro de un build de 29 archivos.
+- No aplicar cuando: El DOCX ya use `Subject:/Copy:`, la línea anterior a la nota editorial sea contenido del correo o no exista un separador `***` inequívoco.
+- Confirmaciones: 1
+
+## RG-20261110-39
+
+- Alcance: `universidad:ibero`
+- Síntoma: Las piezas de diplomados IBERO se perciben sobredimensionadas y fragmentadas cuando heredan títulos de 24 px, saludos de 20 px y un hero rojo independiente para cualquier frase inicial.
+- Causa: Se aplicó una jerarquía genérica de otras universidades sin respetar la escala y el ritmo que usan las piezas IBERO corregidas.
+- Solución: En diplomados IBERO, usar 22 px para encabezados principales y saludos, 18 px para subtítulos de sección y 16 px para cuerpo. Reservar el hero rojo independiente para un encabezado explícito; si la pieza no trae encabezado, integrar la frase principal en el primer bloque claro y usar negritas inline para sostener la jerarquía sin crear una sección adicional.
+- Verificación: La escala corregida aparece de forma consistente en las siete piezas del lote; tres piezas pasaron `check.js --only` sin hallazgos y el build de Eleventy compiló las siete dentro de 28 HTML, sin DSL residual. Un segundo lote de seis piezas aplicó la misma escala 22/18/16 y la integración del encabezado HSM en un bloque claro; las seis pasaron `check.js --only` y el build de 34 archivos.
+- No aplicar cuando: Una referencia o instrucción explícita defina otros tamaños, la pieza use una campaña IBERO con jerarquía distinta o el texto inicial funcione deliberadamente como banner.
+- Confirmaciones: 2
+
+## RG-20261110-40
+
+- Alcance: `universidad:ibero`
+- Síntoma: El CTA `Contactar a un asesor` pierde su significado de canal cuando se presenta como un botón blanco genérico, especialmente sobre un cierre rojo.
+- Causa: Se priorizó el contraste del bloque sobre el preset semántico disponible para WhatsApp.
+- Solución: Cuando `Contactar a un asesor` dirija al WhatsApp canónico de IBERO, usar `buttonWA`, `gutters: buttonRed`, `spacer: buttons`, `image: WALeft` y texto blanco; no sustituirlo por `buttonWhite` sólo por estar sobre fondo rojo.
+- Verificación: Cinco piezas compilaron con un único `icon_wa_white.png` junto al CTA y el enlace canónico; el build de Eleventy generó los siete HTML del lote sin botones vacíos ni DSL residual. Tres piezas adicionales reutilizaron el mismo tratamiento para los CTAs de orientación y contacto; las tres quedaron dentro de un lote de seis validado sin hallazgos y compilado en un build de 34 archivos.
+- No aplicar cuando: El CTA no dirija a WhatsApp, exista otro canal principal, el brief defina un tratamiento distinto o el preset no esté disponible en la configuración IBERO.
+- Confirmaciones: 2
+
+## RG-20261110-41
+
+- Alcance: `universidad:ibero`
+- Síntoma: Las alternativas `Subject 1` y `Subject 2` del DOCX aparecen como campos `subject1` y `subject2` en el frontmatter de piezas de permanencia, aunque el flujo editorial las administra fuera del template.
+- Causa: `prepare-docx.js` trasladó automáticamente todos los asuntos detectados sin distinguir el contrato editorial usado por este lote IBERO en `emails-ap`.
+- Solución: Para las piezas IBERO bajo `src/diplomados/retencion/permanencia` de este repositorio, omitir `subject1` y `subject2` del frontmatter salvo que una instrucción explícita pida conservarlos; mantener intactos layout, header, footer y permalink.
+- Verificación: Las cinco piezas que traían asuntos quedaron sin esos campos, dos pasaron `check.js --only` sin hallazgos y las cinco compilaron correctamente dentro del build de Eleventy de 28 archivos. En un segundo DOCX IBERO, otras cinco piezas omitieron `subject1` y `subject2`; todas pasaron `check.js --only` y compilaron dentro de un build de 34 archivos.
+- No aplicar cuando: El sistema de envío consuma los asuntos desde el frontmatter, el usuario pida conservarlos o la pieza pertenezca a otra ruta, repositorio o campaña.
+- Confirmaciones: 2
+
+## RG-20261117-42
+
+- Alcance: `universidad:udem`
+- Síntoma: `prepare-docx.js` no detecta piezas UDEM y la resolución de universidad falla aunque el repositorio tenga `udem_general_config.njk` y módulos UDEM funcionales.
+- Causa: El registro activo no incluye el perfil UDEM y el documento delimita correos con `Email n – …`, `Asunto n:` y `Preheader:` o `Preheader;`, sin las líneas `Subject:` y `Copy:` esperadas por el parser base.
+- Solución: Para UDEM en este repositorio, usar `src/_content/udem_general_config.njk`, namespace `udem`, `layout: base.njk`, `headerConfig: maestriasvt`, `footerConfig: dark` y permalink base `maestrias_attemped`; bajo `src/maestrias vt`, separar este contrato por `Email n`, conservar los asuntos y preheader como metadatos, tomar el cuerpo posterior al preheader hasta `Footer + legales`, normalizar `{$Nombre}` al token canónico `{$firstName}` en negrita y tratar rótulos de CTA, destino y bloque visual como instrucciones estructurales.
+- Verificación: El parser preparó exactamente cinco briefs y cinco esqueletos; las cinco piezas pasaron VT Email DSL 0.6.23 y `check.js --only` sin hallazgos, y Eleventy generó sus cinco HTML dentro de un build de 77 archivos.
+- No aplicar cuando: El DOCX UDEM use el contrato `Subject:/Copy:`, la campaña requiera otro wrapper o ruta, o los rótulos editoriales formen parte literal del contenido visible.
+- Confirmaciones: 1
+
+## RG-20261126-43
+
+- Alcance: `global`
+- Síntoma: `check.js` señala contenido agregado en un preencabezado oculto aunque su texto coincida con el origen.
+- Causa: La comparación de texto cuenta los atributos del HTML inline de Markdown como palabras del correo.
+- Solución: Verificar que el texto y el marcado del preencabezado coincidan en el HTML compilado. Para repetir la validación del lote, acotar la exclusión temporal al prefijo del marcado de preencabezado oculto verificado.
+- Verificación: La comparación byte por byte dio nueve salidas HTML idénticas a las anteriores y el chequeo con la exclusión acotada pasó para los nueve archivos.
+- No aplicar cuando: El preencabezado compilado difiera del original o el presunto agregado sea texto visible.
+- Confirmaciones: 1
+
+## RG-20261208-44
+
+- Alcance: `repositorio:emails-ap`
+- Síntoma: Un botón con destino estático muestra al lector una expresión de clases Markdown después del enlace, aunque el validador reconoce las clases.
+- Causa: Se separaron los atributos con un espacio y se añadió un segundo bloque de atributos para el contenedor. Markdown aplicó las clases del contenedor y dejó visibles las del enlace.
+- Solución: Para los CTA con destino estático, adjuntar un solo bloque de atributos directamente al enlace, con la forma `[**Texto**](URL){.fs-16 .white-color .d-center}`. Usar la alineación del preset para el contenedor.
+- Verificación: El formato oficial y el build aislado de Eleventy completaron las 11 piezas. La comprobación del HTML de cada pieza confirmó que los enlaces estaban presentes y no quedaban expresiones de clases DSL visibles.
+- No aplicar cuando: El destino sea un token dinámico que requiera `link:` o la pieza no use el módulo CTA de este repositorio.
+- Confirmaciones: 1
+
+## RG-20261208-45
+
+- Alcance: `repositorio:emails-ap`
+- Síntoma: Los CTA de la campaña AOL Contacto 0–60 mezclan botones oscuros con botones verdes y tienen márgenes internos distintos.
+- Causa: La elección del preset se basó en el destino técnico del enlace y se reutilizó el nombre del preset de la tabla para el espaciado.
+- Solución: Para la campaña AOL Contacto 0–60, usar `buttonOrange` para la acción principal de consulta y `buttonGreen` con `WALeft` para asesoría o contacto. Aplicar `buttonConfig` en `gutters` y `spacer`, con el enlace en `.fs-18 .white-color .d-center`. Un destino de WhatsApp puede corresponder a la acción principal sin icono si el propósito del CTA es consultar contenido.
+- Verificación: El build del lote compiló 11 piezas. La inspección del HTML confirmó 12 CTA con sus enlaces, 18 px y la combinación de color e icono definida por su función.
+- No aplicar cuando: La pieza pertenezca a otra campaña, el CTA carezca de destino o se defina otro estilo explícito.
+- Confirmaciones: 1
+
+## RG-20261214-46
+
+- Alcance: `global`
+- Síntoma: La preparación de un DOCX falla por falta de una línea Copy aunque el documento tenga asuntos y cuerpo.
+- Causa: Los rótulos requeridos pueden faltar o quedar unidos a otros metadatos en un solo párrafo de Word mediante saltos de línea internos.
+- Solución: Preparar copias temporales con un párrafo por rótulo y con los metadatos en el formato que espera el parser. Separar las instrucciones de maquetación del contenido visible y conservar los documentos originales.
+- Verificación: El preparador generó dos piezas, ambas pasaron el validador y Eleventy compiló 235 archivos. Se comprobó que todos los párrafos de ambos briefs aparecían en los HTML.
+- No aplicar cuando: El parser ya separa correctamente los metadatos y el cuerpo.
+- Confirmaciones: 1
+
+## RG-20261214-47
+
+- Alcance: `repositorio:emails-ap`
+- Síntoma: El texto alternativo de un banner conserva comillas adicionales en el HTML.
+- Causa: El parser de argumentos de los items trata las comillas como caracteres literales para el argumento alt.
+- Solución: Escribir el valor de alt directamente en el item image cuando el texto no contiene separadores del DSL.
+- Verificación: Los dos banners compilaron con su texto alternativo y sin entidades de comillas en el valor.
+- No aplicar cuando: El texto alternativo incluya separadores del DSL y requiera otra representación compatible.
 - Confirmaciones: 1

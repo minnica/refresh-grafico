@@ -47,6 +47,83 @@
         "src/maestrias/ventas": {"layout": "base_maestrias.njk", "headerConfig": "maestriasvt", "footerConfig": "maestrias", "isResponsive": true, "permalinkBase": "maestrias/ventas/funnel"},
         "src/maestrias/retencion": {"layout": "base_maestrias_rt.njk", "headerConfig": "maestriasrt", "footerConfig": "maestriasrt", "isResponsive": true, "permalinkBase": "maestrias/retencion/permanencia"}
       }
+    },
+    "unibe": {
+      "requiredConfig": "src/_content/unibe_general_config.njk",
+      "importLine": "{%- import \"src/_content/unibe_general_config.njk\" as config -%}",
+      "moduleNamespace": "unibe",
+      "extract": {
+        "assetBase": "https://ap-university-storage.s3.us-east-1.amazonaws.com/unibe",
+        "iconsPath": "icons",
+        "assetCatalogScope": "universidad:unibe",
+        "frameworkAssets": ["logo_unibe_white.png", "icon_email_white.png", "icon_phone_white.png", "icon_wa_white.png"],
+        "mergeTags": {"nombre": "{$firstName}", "programa": "{$data\u0001Programa}", "fechainicioclases": "{$data\u0001FechaInicioClases}"},
+        "canonicalWhatsapp": "18299548542"
+      },
+      "docx": {
+        "replacements": {
+          "$BF{nombre}": "{$firstName}",
+          "$BF{Programa}": "{$data\u0001Programa}",
+          "$BF{FechaInicioClases}": "{$data\u0001FechaInicioClases}",
+          "$BF{Fecha Inicio Clases}": "{$data\u0001FechaInicioClases}"
+        }
+      },
+      "textCheck": {"threshold": 0.6, "minWords": 5, "ignore": ["logo unibe", "copyright 2023", "si no deseas recibir", "desuscribete", "todos los derechos"]},
+      "profiles": {
+        "src/generico/retencion": {"layout": "base_unibe_generico.njk", "headerConfig": "blue", "footerConfig": "licenciaturasret", "isResponsive": true, "permalinkBase": "generico/retencion"}
+      }
+    },
+    "unphu": {
+      "requiredConfig": "src/_content/unphu_general_config.njk",
+      "importLine": "{%- import \"src/_content/unphu_general_config.njk\" as config -%}",
+      "moduleNamespace": "unphu",
+      "extract": {
+        "assetBase": "https://ap-university-storage.s3.us-east-1.amazonaws.com/unphu",
+        "iconsPath": "icons",
+        "assetCatalogScope": "universidad:unphu",
+        "frameworkAssets": ["logo_unphu.png", "logo_unphu_footer.png", "icon_email_white.png", "icon_phone_white.png", "icon_wa_black.png", "icon_wa_white.png"],
+        "mergeTags": {"nombre": "{$firstName}", "programa": "{$data\u0001Programa}", "fechainicioclases": "{$data\u0001FechaInicioClases}"},
+        "canonicalWhatsapp": "18299467527"
+      },
+      "docx": {
+        "replacements": {
+          "$BF{nombre}": "{$firstName}",
+          "$BF{FechaInicioClases}": "{$data\u0001FechaInicioClases}",
+          "$BF{Fecha Inicio Clases}": "{$data\u0001FechaInicioClases}",
+          "{{Fecha Precierre}}": "{$variable\u0001fecha_limite_inscripcion}"
+        }
+      },
+      "textCheck": {"threshold": 0.6, "minWords": 5, "ignore": ["logo unphu", "copy in banner", "copy out whatsapp", "copy del mail", "cuerpo del mensaje", "botones de respuesta rapida", "cta boton", "destino", "admisiones postgrado online unphu edu do", "estudiantes postgrado online unphu edu do", "horario rd", "icono mail", "icono telefono", "icono whatsapp", "si no deseas recibir", "desuscribir", "todos los derechos"]},
+      "profiles": {
+        "src/diplomados/ventas": {"layout": "base_diplomados.njk", "headerConfig": "diplomadosvt", "footerConfig": "diplomados", "isResponsive": true, "permalinkBase": "diplomados/ventas/funnel"},
+        "src/diplomados/retencion/permanencia": {"layout": "base_diplomados.njk", "headerConfig": "diplomadosvt", "footerConfig": "diplomados", "isResponsive": true, "permalinkBase": "diplomados/retencion/permanencia"},
+        "src/diplomados/retencion/rematriculacion": {"layout": "base_diplomados.njk", "headerConfig": "diplomadosvt", "footerConfig": "diplomados", "isResponsive": true, "permalinkBase": "diplomados/retencion/rematriculacion"}
+      }
+    },
+    "sabana": {
+      "requiredConfig": "src/_content/sabana_general_config.njk",
+      "importLine": "{%- import \"src/_content/sabana_general_config.njk\" as config -%}",
+      "moduleNamespace": "sabana",
+      "extract": {
+        "assetBase": "https://ap-university-storage.s3.us-east-1.amazonaws.com/sabana",
+        "iconsPath": "icons",
+        "assetCatalogScope": "universidad:sabana",
+        "frameworkAssets": [],
+        "mergeTags": {"nombre": "{$firstName}", "programa": "{$data\u0001Programa}", "fechainicioclases": "{$data\u0001FechaInicioClases}"},
+        "canonicalWhatsapp": "5713299477"
+      },
+      "docx": {
+        "replacements": {
+          "{$ Nombre}": "{$firstName}",
+          "{$Nombre}": "{$firstName}",
+          "{$Programa}": "{$data\u0001Programa}",
+          "{$Fecha_Inicio_Clases}": "{$data\u0001FechaInicioClases}",
+          "{$Fecha_Inicio_Clases]": "{$data\u0001FechaInicioClases}"
+        }
+      },
+      "profiles": {
+        "src/diplomados/vt": {"layout": "base_dip.njk", "headerConfig": "diplomados", "footerConfig": "diplomados", "isResponsive": true, "permalinkBase": "diplomados/ventas/funnel"}
+      }
     }
   }
 }
